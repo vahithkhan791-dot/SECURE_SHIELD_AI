@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SecureShield</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+    };
+  </script>
+  <style>
+    .hidden { display: none !important; }
+    .cyan-glow { box-shadow: 0 0 30px rgba(6,182,212,.36), inset 0 0 14px rgba(6,182,212,.16); }
+    .cyan-glow-sm { box-shadow: 0 0 14px rgba(6,182,212,.32); }
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: rgba(6,182,212,.28); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-[#050811] text-slate-100 min-h-screen flex items-center justify-center sm:p-5 font-sans">
+
+<main id="app" class="relative w-full sm:w-[392px] h-[100dvh] sm:h-[812px] bg-[#0B1120] sm:rounded-[46px] sm:border-[6px] border-slate-800 flex flex-col overflow-hidden">
+
+  <!-- Toast -->
+  <div id="toast" class="hidden absolute top-4 left-4 right-4 z-50 bg-[#112240] border border-cyan-500/40 rounded-2xl px-4 py-3 shadow-xl">
+    <div id="toastTitle" class="text-xs font-extrabold text-white"></div>
+    <div id="toastMsg" class="text-[11px] text-slate-300 mt-0.5"></div>
+  </div>
+
+  <!-- ============ WELCOME ============ -->
+  <section id="screen-welcome" class="flex-1 flex flex-col justify-between p-6">
+    <div class="flex-1 flex flex-col items-center justify-center text-center">
+      <div class="w-28 h-28 rounded-3xl bg-[#112240] border-2 border-cyan-400/70 flex items-center justify-center cyan-glow mb-6">
+        <svg class="w-16 h-16" viewBox="0 0 48 48" fill="none">
+          <path d="M24 4L8 10.67V23.33C8 33.47 14.8 42.8 24 45.33C33.2 42.8 40 33.47 40 23.33V10.67L24 4Z" fill="#0B1120" stroke="#06B6D4" stroke-width="2.8"/>
+          <path d="M17.5 24.5L21.8 28.8L31 19.5" stroke="#67E8F9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-black text-white">Secure<span class="text-cyan-400">Shield</span></h1>
+      <p class="text-sm font-semibold text-cyan-200 mt-1.5">Tap Safe. Browse Fearless.</p>
+      <p class="text-xs text-slate-400 mt-3 max-w-[265px] leading-relaxed">
+        Check suspicious links and UPI payment requests before you open them.
+      </p>
+    </div>
+    <button onclick="show('login')" class="w-full py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-[#060A14] font-extrabold text-sm tracking-wider uppercase shadow-lg shadow-cyan-500/30 transition active:scale-[0.98]">
+      Get Started
+    </button>
+  </section>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="screen-login" class="hidden flex-1 flex flex-col justify-between p-6">
+    <div>
+      <button onclick="show('welcome')" class="text-xs text-slate-400 hover:text-white mb-5">← Back</button>
+      <h2 class="text-xl font-extrabold text-white">Sign In</h2>
+      <p class="text-xs text-slate-400 mt-1 mb-6">We will send a 6-digit code to your email or mobile number.</p>
+      <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Email or Mobile Number</label>
+      <input id="loginId" type="text" autocomplete="username" placeholder="you@example.com or 98401 22910"
+        class="w-full bg-[#112240] border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none" />
+    </div>
+    <button id="sendCodeBtn" onclick="sendCode()" class="w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#060A14] font-extrabold text-sm transition">
+      Send Code
+    </button>
+  </section>
+
+  <!-- ============ OTP ============ -->
+  <section id="screen-otp" class="hidden flex-1 flex flex-col justify-between p-6">
+    <div>
+      <button onclick="show('login')" class="text-xs text-slate-400 hover:text-white mb-5">← Back</button>
+      <h2 class="text-2xl font-extrabold text-white">Enter Code</h2>
+      <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+        Sent to <span id="otpTarget" class="text-cyan-300 font-mono"></span>
+      </p>
+      <div class="grid grid-cols-6 gap-2 my-7">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-full py-3.5 text-center text-lg font-mono font-extrabold bg-[#112240] border-2 border-cyan-500/50 focus:border-cyan-400 rounded-xl text-white focus:outline-none" />
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-full py-3.5 text-center text-lg font-mono font-extrabold bg-[#112240] border-2 border-cyan-500/50 focus:border-cyan-400 rounded-xl text-white focus:outline-none" />
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-full py-3.5 text-center text-lg font-mono font-extrabold bg-[#112240] border-2 border-cyan-500/50 focus:border-cyan-400 rounded-xl text-white focus:outline-none" />
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-full py-3.5 text-center text-lg font-mono font-extrabold bg-[#112240] border-2 border-cyan-500/50 focus:border-cyan-400 rounded-xl text-white focus:outline-none" />
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-full py-3.5 text-center text-lg font-mono font-extrabold bg-[#112240] border-2 border-cyan-500/50 focus:border-cyan-400 rounded-xl text-white focus:outline-none" />
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit w-full py-3.5 text-center text-lg font-mono font-extrabold bg-[#112240] border-2 border-cyan-500/50 focus:border-cyan-400 rounded-xl text-white focus:outline-none" />
+      </div>
+      <div class="text-right">
+        <button onclick="sendCode(true)" class="text-xs font-medium text-slate-400 hover:text-white">Resend Code</button>
+      </div>
+    </div>
+    <button onclick="verifyCode()" class="w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#060A14] font-extrabold text-sm transition">
+      Verify
+    </button>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section id="screen-home" class="hidden flex-1 flex flex-col overflow-hidden">
+    <header class="px-5 py-3 border-b border-slate-800/90 flex items-center justify-between shrink-0">
+      <div>
+        <div class="text-xs font-extrabold text-white">SecureShield</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Link &amp; UPI scanner</div>
+      </div>
+      <span id="premiumBadge" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-700/40 text-slate-300 border border-slate-600">FREE</span>
+    </header>
+
+    <div class="flex-1 overflow-y-auto phone-scroll px-5 py-4 space-y-4">
+      <!-- Scan form -->
+      <div class="bg-[#112240] border border-slate-700/80 rounded-2xl p-4 space-y-3">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Scan a link</div>
+        <form onsubmit="scanUrl(event)" class="flex gap-2">
+          <input id="manualUrl" type="text" placeholder="https://example.com or upi://pay?..."
+            class="flex-1 min-w-0 bg-[#0B1120] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#060A14] font-extrabold text-xs shrink-0 transition">Scan</button>
+        </form>
+        <div id="scanResult" class="hidden"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-[#112240] border border-slate-800 rounded-2xl p-3 text-center">
+          <div id="statTotal" class="text-lg font-black text-white font-mono">0</div>
+          <div class="text-[10px] font-semibold text-slate-400 mt-0.5">Scanned</div>
+        </div>
+        <div class="bg-[#112240] border border-red-500/25 rounded-2xl p-3 text-center">
+          <div id="statBlocked" class="text-lg font-black text-red-400 font-mono">0</div>
+          <div class="text-[10px] font-semibold text-slate-400 mt-0.5">Blocked</div>
+        </div>
+        <div class="bg-[#112240] border border-cyan-500/25 rounded-2xl p-3 text-center">
+          <div id="statUpi" class="text-lg font-black text-cyan-400 font-mono">0</div>
+          <div class="text-[10px] font-semibold text-slate-400 mt-0.5">UPI Threats</div>
+        </div>
+      </div>
+
+      <!-- Recent -->
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Recent scans</div>
+        <div id="recentList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section id="screen-history" class="hidden flex-1 flex flex-col overflow-hidden">
+    <header class="px-5 py-3.5 border-b border-slate-800/90 shrink-0">
+      <h2 class="text-base font-extrabold text-white">Scan History</h2>
+      <div class="grid grid-cols-3 gap-1.5 mt-3 bg-[#0B1120] p-1 rounded-xl border border-slate-800">
+        <button data-filter="ALL" onclick="setFilter('ALL')" class="filter-btn py-1.5 rounded-lg text-xs font-semibold">All</button>
+        <button data-filter="BLOCKED" onclick="setFilter('BLOCKED')" class="filter-btn py-1.5 rounded-lg text-xs font-semibold">Blocked</button>
+        <button data-filter="SAFE" onclick="setFilter('SAFE')" class="filter-btn py-1.5 rounded-lg text-xs font-semibold">Safe</button>
+      </div>
+    </header>
+    <div id="historyList" class="flex-1 overflow-y-auto phone-scroll p-4 space-y-2.5"></div>
+  </section>
+
+  <!-- ============ PREMIUM ============ -->
+  <section id="screen-premium" class="hidden flex-1 flex flex-col overflow-hidden">
+    <header class="px-5 py-3.5 border-b border-slate-800/90 shrink-0">
+      <h2 class="text-base font-extrabold text-white">Shield Elite</h2>
+      <p id="premiumStatus" class="text-[11px] text-slate-400 mt-0.5">Checking status…</p>
+    </header>
+
+    <div class="flex-1 overflow-y-auto phone-scroll p-5 space-y-4">
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="plan-monthly" onclick="selectPlan('monthly')" class="plan-choice text-left rounded-2xl border border-slate-700 bg-[#112240] p-3.5 transition">
+          <div class="text-[11px] font-semibold text-slate-400">Monthly</div>
+          <div class="text-xl font-black text-white mt-1">₹99</div>
+          <div class="text-[10px] text-slate-500">per month</div>
+        </button>
+        <button id="plan-yearly" onclick="selectPlan('yearly')" class="plan-choice text-left rounded-2xl border border-slate-700 bg-[#112240] p-3.5 transition">
+          <div class="text-[11px] font-semibold text-slate-400">Yearly</div>
+          <div class="text-xl font-black text-white mt-1">₹799</div>
+          <div class="text-[10px] text-slate-500">per year</div>
+        </button>
+      </div>
+
+      <ul class="space-y-2 text-xs text-slate-300">
+        <li>✓ Full scan history with risk details</li>
+        <li>✓ Warnings for suspicious UPI payment requests</li>
+        <li>✓ Trusted-link list</li>
+      </ul>
+
+      <button onclick="pay()" class="w-full rounded-2xl bg-cyan-500 hover:bg-cyan-400 py-3.5 text-sm font-extrabold text-[#060A14] transition active:scale-[0.98]">
+        Pay <span id="payAmount">₹799</span> with Razorpay
+      </button>
+      <p class="text-[10px] text-slate-500 text-center leading-relaxed">
+        Payments are processed by Razorpay. Premium activates once the payment is confirmed.
+      </p>
+      <div class="text-center">
+        <a href="https://razorpay.me/@vahithkhan" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-cyan-300 hover:underline">
+          Or pay directly at razorpay.me/@vahithkhan ↗
+        </a>
+      </div>
+      <button onclick="refreshAll()" class="w-full rounded-xl border border-slate-700 py-2.5 text-[11px] font-semibold text-slate-300 hover:bg-[#112240]">
+        Refresh Premium Status
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="screen-settings" class="hidden flex-1 flex flex-col overflow-hidden">
+    <header class="px-5 py-3.5 border-b border-slate-800/90 shrink-0">
+      <h2 class="text-base font-extrabold text-white">Settings</h2>
+    </header>
+    <div class="flex-1 overflow-y-auto phone-scroll p-5 space-y-4">
+      <div class="bg-[#112240] border border-slate-800 rounded-2xl p-4 space-y-1">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Account</div>
+        <div id="settingsAccount" class="text-sm font-mono text-white break-all"></div>
+        <div id="settingsPlan" class="text-[11px] text-slate-400"></div>
+      </div>
+      <div class="bg-[#112240] border border-slate-800 rounded-2xl p-4 space-y-1">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Service</div>
+        <div id="settingsBackend" class="text-[11px] text-slate-300"></div>
+      </div>
+      <button onclick="signOut()" class="w-full rounded-xl border border-red-500/40 py-3 text-xs font-bold text-red-300 hover:bg-red-500/10">
+        Sign Out
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM TABS ============ -->
+  <nav id="tabbar" class="hidden grid-cols-4 gap-1 bg-[#080E1C] border-t border-slate-800/90 px-3 py-2 shrink-0">
+    <button onclick="show('home')" data-tab="home" class="tab-btn flex flex-col items-center py-1 rounded-xl text-xs font-semibold">Home</button>
+    <button onclick="show('history')" data-tab="history" class="tab-btn flex flex-col items-center py-1 rounded-xl text-xs font-semibold">History</button>
+    <button onclick="show('premium')" data-tab="premium" class="tab-btn flex flex-col items-center py-1 rounded-xl text-xs font-semibold">Premium</button>
+    <button onclick="show('settings')" data-tab="settings" class="tab-btn flex flex-col items-center py-1 rounded-xl text-xs font-semibold">Settings</button>
+  </nav>
+</main>
+
+<script>
+  // ================= CONFIGURATION =================
+  // Paste your deployed Apps Script Web App URL (ends with /exec)
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxHC6x1dyIdsVsKMe5FeTSu8LgNjNpZi-uTQmSaXzRJwsG46-4yRH3tdPc1E4_aIdeh/exec';
+  const PAY_LINK = 'https://razorpay.me/@vahithkhan';
+  const PLANS = {
+    monthly: { label: 'Monthly', price: 99 },
+    yearly:  { label: 'Yearly',  price: 799 },
+  };
+
+  // ================= STATE =================
+  let session = JSON.parse(localStorage.getItem('ss_session') || 'null');
+  let pendingId = '';
+  let selectedPlan = 'yearly';
+  let historyFilter = 'ALL';
+  let cache = { dashboard: null, history: [] };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const backendReady = () => API_URL && !API_URL.startsWith('PASTE_');
+
+  // ================= API =================
+  async function api(action, body = {}) {
+    if (!backendReady()) throw new Error('Backend is not connected yet.');
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, token: session?.token, ...body }),
+    });
+    const json = await res.json();
+    if (!json.ok) {
+      if (/Session expired/i.test(json.error)) signOut(true);
+      throw new Error(json.error || 'Request failed');
+    }
+    return json.data;
+  }
+
+  // ================= UI HELPERS =================
+  let toastTimer;
+  function toast(title, msg) {
+    $('toastTitle').textContent = title;
+    $('toastMsg').textContent = msg || '';
+    $('toast').classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3200);
+  }
+
+  function setBusy(btn, busy) {
+    btn.disabled = busy;
+    btn.dataset.label ??= btn.textContent;
+    btn.textContent = busy ? 'Please wait…' : btn.dataset.label;
+    btn.classList.toggle('opacity-60', busy);
+  }
+
+  function fmtTime(t) {
+    return new Date(Number(t)).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  const SCREENS = ['welcome', 'login', 'otp', 'home', 'history', 'premium', 'settings'];
+  const TABS = ['home', 'history', 'premium', 'settings'];
+
+  function show(name) {
+    if (TABS.includes(name) && !session) name = 'login';
+    SCREENS.forEach(s => $('screen-' + s).classList.toggle('hidden', s !== name));
+    const isTab = TABS.includes(name);
+    $('tabbar').classList.toggle('hidden', !isTab);
+    $('tabbar').classList.toggle('grid', isTab);
+    document.querySelectorAll('[data-tab]').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('text-cyan-400', on);
+      b.classList.toggle('text-slate-400', !on);
+    });
+    if (name === 'home') renderHome();
+    if (name === 'history') renderHistory();
+    if (name === 'premium') renderPremium();
+    if (name === 'settings') renderSettings();
+  }
+
+  // ================= AUTH =================
+  async function sendCode(isResend = false) {
+    const raw = isResend ? pendingId : $('loginId').value;
+    if (!raw.trim()) return toast('Required', 'Enter your email or mobile number.');
+    if (!backendReady()) return toast('Not connected', 'Backend URL is missing in the app settings.');
+    const btn = $('sendCodeBtn');
+    setBusy(btn, true);
+    try {
+      await api('sendOtp', { identifier: raw.trim() });
+      pendingId = raw.trim();
+      $('otpTarget').textContent = pendingId;
+      document.querySelectorAll('.otp-digit').forEach(b => (b.value = ''));
+      show('otp');
+      document.querySelector('.otp-digit').focus();
+      if (isResend) toast('Code sent', 'Check your email or SMS.');
+    } catch (e) {
+      toast('Could not send code', e.message);
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  async function verifyCode() {
+    const code = [...document.querySelectorAll('.otp-digit')].map(b => b.value).join('');
+    if (code.length !== 6) return toast('Incomplete', 'Enter all 6 digits.');
+    try {
+      const data = await api('verifyOtp', { identifier: pendingId, code });
+      session = { token: data.token, user: data.user };
+      localStorage.setItem('ss_session', JSON.stringify(session));
+      await refreshAll();
+      show('home');
+    } catch (e) {
+      toast('Verification failed', e.message);
+    }
+  }
+
+  function signOut(silent) {
+    session = null;
+    cache = { dashboard: null, history: [] };
+    localStorage.removeItem('ss_session');
+    if (silent === true) toast('Signed out', 'Your session has expired. Please sign in again.');
+    show('welcome');
+  }
+
+  // ================= DATA =================
+  async function refreshAll() {
+    if (!session) return;
+    try {
+      const [dashboard, history] = await Promise.all([api('dashboard'), api('history')]);
+      cache = { dashboard, history };
+      renderHome();
+      renderHistory();
+      renderPremium();
+      renderSettings();
+    } catch (e) {
+      toast('Could not load data', e.message);
+    }
+  }
+
+  function itemHtml(s) {
+    const blocked = s.status === 'BLOCKED';
+    const badge = blocked
+      ? 'bg-red-500/15 text-red-300 border-red-500/30'
+      : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+    return `
+      <div class="bg-[#112240] border ${blocked ? 'border-red-500/25' : 'border-slate-800'} rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-[10px] font-bold text-slate-400">${esc(s.source)} • ${fmtTime(s.time)}</span>
+          <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${badge}">${esc(s.status)}</span>
+        </div>
+        <div class="text-xs font-mono text-white break-all">${esc(s.url)}</div>
+        <div class="flex items-center justify-between gap-2 mt-1.5 text-[10px] text-slate-400">
+          <span class="truncate">${esc(s.reason)}</span>
+          <span class="font-mono font-bold ${blocked ? 'text-red-400' : 'text-cyan-400'} shrink-0">Risk ${esc(s.score)}</span>
+        </div>
+        ${blocked ? `<button data-trust="${esc(s.url)}" class="mt-2 text-[10px] font-bold text-cyan-300 hover:underline">Trust this link</button>` : ''}
+      </div>`;
+  }
+
+  const emptyState = msg => `<div class="text-center text-xs text-slate-500 py-10">${msg}</div>`;
+
+  function renderHome() {
+    const d = cache.dashboard;
+    if (!d) return;
+    $('statTotal').textContent = d.stats.total;
+    $('statBlocked').textContent = d.stats.blocked;
+    $('statUpi').textContent = d.stats.upiSaved;
+    $('premiumBadge').textContent = d.premium.active ? 'PREMIUM' : 'FREE';
+    $('premiumBadge').className = d.premium.active
+      ? 'text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+      : 'text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-700/40 text-slate-300 border border-slate-600';
+    $('recentList').innerHTML = d.recent.length
+      ? d.recent.map(itemHtml).join('')
+      : emptyState('No scans yet. Paste a link above to start.');
+  }
+
+  function setFilter(f) {
+    historyFilter = f;
+    renderHistory();
+  }
+
+  function renderHistory() {
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      const on = b.dataset.filter === historyFilter;
+      b.classList.toggle('bg-cyan-500/15', on);
+      b.classList.toggle('text-cyan-300', on);
+      b.classList.toggle('text-slate-400', !on);
+    });
+    const list = cache.history.filter(s => historyFilter === 'ALL' || s.status === historyFilter);
+    $('historyList').innerHTML = list.length
+      ? list.map(itemHtml).join('')
+      : emptyState('No scans in this category.');
+  }
+
+  async function trustUrl(url) {
+    try {
+      await api('whitelist', { url });
+      toast('Link trusted', 'Future scans of this link will be marked safe.');
+      await refreshAll();
+    } catch (e) {
+      toast('Could not save', e.message);
+    }
+  }
+
+  // Event delegation for "Trust this link" buttons
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-trust]');
+    if (btn) trustUrl(btn.dataset.trust);
+  });
+
+  async function scanUrl(e) {
+    e.preventDefault();
+    if (!session) return show('login');
+    const url = $('manualUrl').value.trim();
+    if (!url) return;
+    try {
+      const r = await api('analyzeUrl', { url, source: 'Manual Scan' });
+      const blocked = r.status === 'BLOCKED';
+      const box = $('scanResult');
+      box.className = 'rounded-xl border p-3 text-xs ' + (blocked
+        ? 'border-red-500/40 bg-red-500/10 text-red-200'
+        : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200');
+      box.innerHTML = `
+        <div class="font-extrabold">${blocked ? 'Dangerous: do not open this link' : 'Looks safe'}</div>
+        <div class="mt-1 text-[11px] opacity-90">${esc(r.reason)} (risk ${esc(r.score)}/100)</div>`;
+      $('manualUrl').value = '';
+      await refreshAll();
+    } catch (err) {
+      toast('Scan failed', err.message);
+    }
+  }
+
+  // ================= PREMIUM =================
+  function selectPlan(plan) {
+    selectedPlan = plan;
+    renderPremium();
+  }
+
+  function renderPremium() {
+    ['monthly', 'yearly'].forEach(p => {
+      const on = p === selectedPlan;
+      $('plan-' + p).classList.toggle('border-cyan-400', on);
+      $('plan-' + p).classList.toggle('bg-cyan-500/10', on);
+      $('plan-' + p).classList.toggle('border-slate-700', !on);
+    });
+    $('payAmount').textContent = '₹' + PLANS[selectedPlan].price;
+
+    const d = cache.dashboard;
+    if (!d) {
+      $('premiumStatus').textContent = session ? 'Loading…' : 'Sign in to subscribe.';
+    } else if (d.premium.active) {
+      $('premiumStatus').textContent = 'Premium active until ' + new Date(d.premium.until).toLocaleDateString('en-IN');
+    } else {
+      $('premiumStatus').textContent = 'Free plan';
+    }
+  }
+
+  async function pay() {
+    if (!session) return show('login');
+    if (!backendReady()) {
+      window.open(PAY_LINK, '_blank', 'noopener');
+      return;
+    }
+    try {
+      // Creates a Razorpay link tied to your account so Premium can be activated automatically
+      const { url } = await api('createPaymentLink', { plan: selectedPlan });
+      window.open(url, '_blank', 'noopener');
+    } catch (e) {
+      toast('Payment unavailable', e.message);
+    }
+  }
+
+  // ================= SETTINGS =================
+  function renderSettings() {
+    $('settingsAccount').textContent = session?.user?.identifier || '-';
+    $('settingsPlan').textContent = cache.dashboard
+      ? (cache.dashboard.premium.active ? 'Premium active' : 'Free plan')
+      : '';
+    $('settingsBackend').textContent = backendReady() ? 'Connected' : 'Not connected: set API_URL in the script';
+  }
+
+  // ================= INIT =================
+  function setupOtp() {
+    const boxes = [...document.querySelectorAll('.otp-digit')];
+    boxes.forEach((box, i) => {
+      box.addEventListener('input', () => {
+        box.value = box.value.replace(/\D/g, '').slice(-1);
+        if (box.value && boxes[i + 1]) boxes[i + 1].focus();
+      });
+      box.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !box.value && boxes[i - 1]) boxes[i - 1].focus();
+        if (e.key === 'Enter') verifyCode();
+      });
+      box.addEventListener('paste', e => {
+        e.preventDefault();
+        const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+        digits.split('').forEach((d, j) => (boxes[j].value = d));
+        boxes[Math.min(digits.length, 5)].focus();
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    setupOtp();
+    $('loginId').addEventListener('keydown', e => { if (e.key === 'Enter') sendCode(); });
+    if (session) {
+      show('home');
+      await refreshAll();
+    } else {
+      show('welcome');
+    }
+  });
+</script>
+</body>
+</html>
